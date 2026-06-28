@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chaltu Kadi Abafita | SOC Analyst</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --card: #1a2235;
+      --accent: #00d4aa;
+      --accent2: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --border: #1e2d45;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    #matrix-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      position: relative;
+    }
+
+    header, nav, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TERMINAL HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      background: #0d1117;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green { background: #28c840; }
+
+    .terminal-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+
+    .hero {
+      padding: 60px 24px 50px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .prompt {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .role-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent2);
+      background: rgba(59,130,246,0.12);
+      border: 1px solid rgba(59,130,246,0.3);
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin: 12px 0 20px;
+    }
+
+    .summary {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.75;
+    }
+
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .contact-item {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-item .icon { color: var(--accent); font-size: 14px; }
+
+    /* NAV */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 0;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    nav a {
+      display: block;
+      padding: 14px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* MAIN CONTENT */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    section {
+      padding: 60px 0 0;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 32px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* SKILLS GRID */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .skill-card:hover { border-color: var(--accent); }
+
+    .skill-card h3 {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: rgba(0,212,170,0.08);
+      border: 1px solid rgba(0,212,170,0.2);
+      color: var(--text);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-family: var(--mono);
+    }
+
+    /* EXPERIENCE */
+    .job {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 16px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .job:hover { border-color: var(--accent2); }
+
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .job-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .job-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(0,212,170,0.08);
+      padding: 3px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .job-company {
+      font-size: 13px;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    .job ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .job ul li {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 4px 0 4px 16px;
+      position: relative;
+    }
+
+    .job ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .project-card:hover { border-color: var(--accent); }
+
+    .project-card h3 {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .project-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* EDUCATION */
+    .edu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .edu-card h3 { font-weight: 600; margin-bottom: 4px; }
+    .edu-card .school { color: var(--accent2); font-size: 13px; margin-bottom: 4px; }
+    .edu-card .year { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+    .edu-card p { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.65; }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 24px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer span { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .hero { padding: 40px 20px 30px; }
+      nav a { padding: 12px 12px; font-size: 11px; }
+      .skills-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="terminal-bar">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+    <span class="terminal-title">chaltu@soc-analyst ~ portfolio</span>
+  </div>
+  <div class="hero">
+    <div class="prompt">$ whoami</div>
+    <h1>Chaltu <span>Kadi Abafita</span></h1>
+    <div class="role-tag">SOC Analyst &nbsp;|&nbsp; Cybersecurity Analyst</div>
+    <p class="summary">
+      Security-focused IT professional with 14+ years of experience analyzing logs, investigating system anomalies,
+      and troubleshooting complex enterprise environments. Hands-on experience with SIEM monitoring, threat detection,
+      network traffic analysis, Windows/Linux hardening, and DFIR fundamentals. Actively seeking a Tier 1 SOC Analyst
+      role in a 24/7 monitoring environment.
+    </p>
+    <div class="contact-row">
+      <div class="contact-item"><span class="icon">🔗</span> <a href="http://linkedin.com/in/chaltu" target="_blank" style="color:var(--muted);text-decoration:none;">LinkedIn</a></div>
+      <div class="contact-item"><span class="icon">💻</span> <a href="https://github.com/chaltu-abafita" target="_blank" style="color:var(--muted);text-decoration:none;">GitHub</a></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-label">// 01 — capabilities</div>
+    <h2>Skills Summary</h2>
+    <div class="skills-grid">
+
+      <div class="skill-card">
+        <h3>SECURITY & MONITORING</h3>
+        <div class="skill-tags">
+          <span class="tag">SIEM Log Analysis</span>
+          <span class="tag">Alert Triage</span>
+          <span class="tag">Threat Detection</span>
+          <span class="tag">IOC Identification</span>
+          <span class="tag">Incident Documentation</span>
+          <span class="tag">Malware Analysis</span>
+          <span class="tag">Event Correlation</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <h3>NETWORK & SYSTEMS</h3>
+        <div class="skill-tags">
+          <span class="tag">TCP/IP</span>
+          <span class="tag">OSI Model</span>
+          <span class="tag">Wireshark</span>
+          <span class="tag">ARP Spoofing Detection</span>
+          <span class="tag">DNS Analysis</span>
+          <span class="tag">Windows Hardening</span>
+          <span class="tag">Linux Hardening</span>
+          <span class="tag">Active Directory</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <h3>PROGRAMMING & SCRIPTING</h3>
+        <div class="skill-tags">
+          <span class="tag">Python</span>
+          <span class="tag">PowerShell</span>
+          <span class="tag">C#</span>
+          <span class="tag">Bash</span>
+          <span class="tag">Log Parsing</span>
+          <span class="tag">SQL</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <h3>TOOLS & PLATFORMS</h3>
+        <div class="skill-tags">
+          <span class="tag">Windows Event Viewer</span>
+          <span class="tag">Linux CLI</span>
+          <span class="tag">Git</span>
+          <span class="tag">JIRA</span>
+          <span class="tag">Selenium</span>
+          <span class="tag">Robot Framework</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-label">// 02 — work history</div>
+    <h2>Work Experience</h2>
+
+    <div class="job">
+      <div class="job-header">
+        <div class="job-title">Senior Software Test Developer</div>
+        <div class="job-date">09/2014 – 11/2021</div>
+      </div>
+      <div class="job-company">SMART Technologies</div>
+      <ul>
+        <li>Analyzed system logs and application behavior to identify defects, anomalies, and performance irregularities.</li>
+        <li>Investigated root causes of production issues across Windows, iOS, and Android environments.</li>
+        <li>Led structured defect triage sessions, prioritizing high-impact system failures.</li>
+        <li>Performed deep troubleshooting across hardware/software integrations.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-header">
+        <div class="job-title">SDET II — Media Core Team</div>
+        <div class="job-date">02/2012 – 09/2014</div>
+      </div>
+      <div class="job-company">Microsoft</div>
+      <ul>
+        <li>Monitored system telemetry, CPU/memory usage, and power consumption for abnormal activity.</li>
+        <li>Investigated failures using log correlation and behavioral analysis.</li>
+        <li>Automated performance and monitoring tools to detect resource anomalies.</li>
+        <li>Analyzed interruption scenarios and system instability patterns.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-header">
+        <div class="job-title">SDET II — Phone Dialer Team</div>
+        <div class="job-date">04/2008 – 02/2012</div>
+      </div>
+      <div class="job-company">Microsoft</div>
+      <ul>
+        <li>Conducted network log analysis and Radio Acceptance Testing.</li>
+        <li>Automated validation tests for critical communication features.</li>
+        <li>Performed systematic troubleshooting of call routing and notification failures.</li>
+      </ul>
+    </div>
+
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-label">// 03 — hands-on work</div>
+    <h2>Cybersecurity Projects</h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <h3>🔍 SIEM Log Analysis & Threat Detection</h3>
+        <p>Conducted SIEM log analysis to detect authentication brute-force attempts and suspicious PowerShell execution. Identified and documented Indicators of Compromise (IOCs) for incident escalation.</p>
+      </div>
+
+      <div class="project-card">
+        <h3>🌐 Network Traffic Analysis with Wireshark</h3>
+        <p>Identified network scanning activity, ARP spoofing, and DNS anomalies using Wireshark packet capture and analysis. Applied OSI model knowledge to trace attack paths.</p>
+      </div>
+
+      <div class="project-card">
+        <h3>🖥️ Windows & Linux Artifact Analysis</h3>
+        <p>Performed forensic artifact analysis including Windows Event Logs, registry inspection, and Linux bash history review to support digital forensics and incident response (DFIR) investigations.</p>
+      </div>
+
+      <div class="project-card">
+        <h3>🐍 Python IOC Extraction Scripts</h3>
+        <p>Developed Python scripts to automate log parsing and extract Indicators of Compromise, reducing manual analysis time and improving detection consistency.</p>
+      </div>
+
+      <div class="project-card">
+        <h3>🦠 Basic Malware Behavior Analysis</h3>
+        <p>Conducted static and dynamic malware analysis to understand behavioral patterns, file system modifications, and network communication of suspicious samples.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section-label">// 04 — learning</div>
+    <h2>Education & Training</h2>
+
+    <div class="edu-card">
+      <h3>Cybersecurity Program</h3>
+      <div class="school">Skillspire</div>
+      <p>A rigorous 16-week immersive training program covering core cybersecurity domains aligned with CompTIA Security+, NIST, and CIS benchmarks. Emphasis on network defense, system and cloud security, and secure scripting with real-world threat mitigation labs.</p>
+    </div>
+
+    <div class="edu-card">
+      <h3>M.Sc., Computer Science</h3>
+      <div class="school">Maharishi University of Management</div>
+    </div>
+
+    <div class="edu-card">
+      <h3>B.Sc., Computer Science</h3>
+      <div class="school">Bharati Vidyapeeth University</div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>Built by <span>Chaltu Kadi Abafita</span> &nbsp;·&nbsp; 2025</p>
+</footer>
+
+<canvas id="matrix-canvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('matrix-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ{}[]<>/\\|=+-*&^%$#@!ABCDEFabcdef';
+  const fontSize = 14;
+  let columns, drops;
+
+  function init() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    columns = Math.floor(canvas.width / fontSize);
+    drops = Array(columns).fill(1);
+  }
+
+  function draw() {
+    ctx.fillStyle = 'rgba(10, 14, 23, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < drops.length; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      // Vary color: mostly green, occasional cyan/blue
+      const roll = Math.random();
+      if (roll < 0.05) {
+        ctx.fillStyle = '#ffffff';
+      } else if (roll < 0.2) {
+        ctx.fillStyle = '#00d4aa';
+      } else {
+        ctx.fillStyle = '#00ff41';
+      }
+      ctx.font = fontSize + 'px "Share Tech Mono", monospace';
+      ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+
+  init();
+  setInterval(draw, 50);
+  window.addEventListener('resize', init);
+</script>
+
+</body>
+</html>
